@@ -180,9 +180,9 @@ jobs:
         if: always()
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
-          dockerfile: dockerfile
+          dockerfile: Dockerfile
           format: sarif
-          output: hadolint-dockerfile-report.sarif
+          output-file: hadolint-dockerfile-report.sarif
           failure-threshold: warning
 
       - name: Upload hadolint dockerfile report to GitHub Actions Security tab
