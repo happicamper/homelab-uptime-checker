@@ -252,7 +252,7 @@ jobs:
 
       - name: build image
         run: |
-        docker build \
+          docker build \
             -t uptime-checker:${{ github.sha }} \
             .
       
