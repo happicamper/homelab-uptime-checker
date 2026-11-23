@@ -86,7 +86,7 @@ jobs:
 
       - name: Upload SARIF to Security tab
         if: always()
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 #update-v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: trivy-fs.sarif
 
@@ -135,7 +135,7 @@ jobs:
       
       - name: Upload SARIF to Security tab
         if: always() && hashFiles('semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 #update-v4.39.3
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: semgrep.sarif
           category: semgrep
@@ -149,6 +149,7 @@ jobs:
             semgrep.sarif \
             semgrep.txt 
           retention-days: 30
+    
       - name: Semgrep Scan Gate
         run: |
           python3 - <<'EOF'
@@ -162,3 +163,81 @@ jobs:
             print(f'{r["path"]}:{r["start"]["line"]} {r["check_id"]}')
           sys.exit(1 if errors else 0)
           EOF
+    
+  container-iac-security:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+        
+      - name: Dockerfile lint using Hadolint
+        if: always()
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+          format: sarif
+          output: hadolint-dockerfile-report.sarif
+          failure-threshold: warning
+
+      - name: Upload hadolint dockerfile report to GitHub Actions Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: hadolint-dockerfile-report.sarif
+
+      - name: Trivy config scan(REPORT)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: json
+          output: trivy-config-scan.json
+      
+      - name: Convert trivy-config-scan(SARIF)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: convert
+          scan-ref: trivy-config-scan.json
+          format: sarif
+          output: trivy-config-scan.sarif
+
+      - name: Upload sarif to GitHub Actions Security tab
+        if: always() && hashFiles('trivy-config-scan.sarif') != ''
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: trivy-config-scan.sarif
+
+      - name: Convert trivy-config-scan(TABLE)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: convert
+          scan-ref: trivy-config-scan.json
+          format: table
+          output: trivy-config-scan.txt
+        
+      - name: Upload Hadolint and Trivy Config reports as Artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: trivy-config-scan-report
+          path: |
+            hadolint-dockerfile-report.sarif
+            trivy-config-scan.json
+            trivy-config-scan.sarif
+            trivy-config-scan.txt
+          retention-days: 30
+
+        
+
+    
