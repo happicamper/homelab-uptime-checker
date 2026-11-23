@@ -180,7 +180,7 @@ jobs:
         if: always()
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
-          dockerfile: Dockerfile
+          dockerfile: dockerfile
           format: sarif
           output: hadolint-dockerfile-report.sarif
           failure-threshold: warning
