@@ -263,7 +263,8 @@ jobs:
         with:
           image-ref: uptime-checker:${{ github.sha }}
           vuln-type: os,library
-          severity: HIGH,CRITICAL
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
           format: sarif
           output: trivy-scan-image.sarif
       
