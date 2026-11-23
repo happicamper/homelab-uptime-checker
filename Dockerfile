@@ -30,14 +30,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # COPY app
 COPY ./app ./
 
-RUN useradd --system --no-create-home --shell /usr/sbin/nologin uptime
+RUN groupadd --system --gid 10001 uptime && \
+    useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin uptime
 
 COPY --from=buildtime /opt/venv /opt/venv
 
-RUN chown -R root:uptime /app /opt/venv && \
+RUN chown -R 0:10001 /app /opt/venv && \
     chmod -R 750 /app /opt/venv
 
-USER uptime
+USER 10001:10001
 
 EXPOSE 5000
 
