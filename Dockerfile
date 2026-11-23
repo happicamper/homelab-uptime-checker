@@ -11,7 +11,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 # install libraries
 COPY ./requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
+RUN pip install --no-cache-dir && \
     pip install --no-cache-dir -r requirements.txt
 
 # runtime
