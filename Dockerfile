@@ -1,5 +1,5 @@
 # build time
-FROM python:3.15.2-slim-bookworm@sha256:46837ed3105db0029b6d656816185c6258e3b39690532fb782428e0a5fd76182 AS buildtime
+FROM python:3.15.2-trixie@sha256:cc8e02af50fcaf0944fd02158cd77abce78eb4b41ac0217a8434bbc475225e09 AS buildtime
 WORKDIR /build
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -14,7 +14,7 @@ COPY ./requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # runtime
-FROM python:3.15.2-slim-bookworm@sha256:46837ed3105db0029b6d656816185c6258e3b39690532fb782428e0a5fd76182 AS runtime
+FROM python:3.15.2-trixie@sha256:cc8e02af50fcaf0944fd02158cd77abce78eb4b41ac0217a8434bbc475225e09 AS runtime
 WORKDIR /app
 
 
