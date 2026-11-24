@@ -1,5 +1,5 @@
 # build time
-FROM python:3.16.0a2-slim-trixie@sha256:7bee4fbf8ee96e444034d88e5640245c25a1a9a664388c08cf0edd119789210a AS buildtime
+FROM python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS buildtime
 WORKDIR /build
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -14,7 +14,7 @@ COPY ./requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # runtime
-FROM python:3.16.0a2-slim-trixie@sha256:7bee4fbf8ee96e444034d88e5640245c25a1a9a664388c08cf0edd119789210a AS runtime
+FROM python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS runtime
 WORKDIR /app
 
 
