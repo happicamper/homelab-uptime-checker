@@ -327,7 +327,7 @@ jobs:
           retention-days: 30
 
       - name: Save Image for Publishing
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.build-image.outcome == 'success'
+        if: steps.build-image.outcome == 'success'
         run: docker save uptime-checker:${{ github.sha }} --output scanned-image.tar
 
       - name: Upload Image as Artifact
