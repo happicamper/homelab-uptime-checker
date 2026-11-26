@@ -370,8 +370,8 @@ jobs:
       - name: Upload image to ECR
         id: push
         run: |
-          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}/${{ env.IMAGE_TAG }}
-          VERSION_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}/${{ env.IMAGE_VERSION }}
+          IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}/${{ env.IMAGE_TAG }}"
+          VERSION_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}/${{ env.IMAGE_VERSION }}"
 
           docker tag uptime-checker:${{ github.sha }} "$IMAGE_URI"
           docker tag uptime-checker:${{ github.sha }} "$VERSION_URI"
