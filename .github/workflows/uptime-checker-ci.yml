@@ -14,7 +14,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
 env:
-  ECR_REPO: homelab-ecr/uptime-checker
+  ECR_REPO: homelab/uptime-checker
   IMAGE_TAG: ${{ github.sha }}
   IMAGE_VERSION: 1.0.${{ github.run_number }}
   AWS_REGION: ap-southeast-1
