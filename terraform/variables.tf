@@ -1,3 +1,6 @@
+# ============================================================
+# Common variables
+# ============================================================
 variable "aws_profile" {
   type     = string
   default  = null
@@ -14,6 +17,9 @@ variable "common_tags" {
   default = {}
 }
 
+# ============================================================
+# ECR variables
+# ============================================================
 variable "ecr_repositories" {
   type = map(object({
     repository_name = string
@@ -27,5 +33,73 @@ variable "github_oidc_roles" {
     ecr_repo      = list(string)
     oidc_subjects = list(string)
     tags          = optional(map(string), {})
+  }))
+}
+
+# ============================================================
+# ECS variables
+# ============================================================
+variable "ecs_clusters" {
+  type = map(object({
+    name = string
+  }))
+}
+
+variable "vpc" {
+  type = map(object({
+    name                = string
+    cidr                = string
+    azs                 = list(string)
+    single_nat_gateway  = string
+    enable_nat_gateway  = bool
+    private_subnets     = list(string)
+    public_subnets      = list(string)
+    private_subnet_tags = map(string)
+    public_subnet_tags  = map(string)
+
+  }))
+}
+
+variable "alb_security_groups" {
+  type = map(object({
+    name          = string
+    description   = string
+    ingress_rules = optional(any, {})
+    egress_rules  = optional(any, {})
+  }))
+}
+
+variable "ecs_security_groups" {
+  type = map(object({
+    name          = string
+    description   = string
+    ingress_rules = optional(any, {})
+    egress_rules  = optional(any, {})
+  }))
+}
+
+variable "albs" {
+  description = "Application Load Balancers"
+
+  type = map(object({
+    name          = string
+    app           = string
+    listeners     = any
+    target_groups = any
+  }))
+}
+
+variable "ecs_services" {
+  description = "ECS services to create"
+
+  type = map(object({
+    name             = string
+    cluster_key      = string
+    image            = string
+    redis_image      = string
+    cpu              = number
+    memory           = number
+    desired_count    = number
+    target_group_key = string
   }))
 }

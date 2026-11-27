@@ -23,19 +23,15 @@ services:
     cap_drop:
       - ALL
   uptime:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: runtime
-    image: uptime-checker:1.0-${GIT_SHA}
+    image: 461194020292.dkr.ecr.ap-southeast-1.amazonaws.com/homelab/uptime-checker:8e464404b5ec0bb5b6cd4b80f212d1febf079f69
     container_name: uptime1
     networks: [mynetwork]
     ports: ["5000:5000"]
     environment:
-      REDIS_HOST: ${REDIS_HOST}
-      REDIS_PORT: ${REDIS_PORT}
-      HOST_IP: ${HOST_IP}
-      HOST_PORT: ${HOST_PORT}
+      REDIS_HOST: ${REDIS_HOST} # db / values comes from .env file
+      REDIS_PORT: ${REDIS_PORT} # 6379 / values comes from .env file
+      HOST_IP: ${HOST_IP} # 0.0.0.0 / values comes from .env file
+      HOST_PORT: ${HOST_PORT} # 5000 / values comes from .env file
     depends_on:
       db:
         condition: service_healthy
