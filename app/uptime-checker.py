@@ -38,7 +38,7 @@ def check_urls():
                     "state": "down",
                     "code": None,
                     "latency": None,
-                    "test": "test pipeline"
+                    "test": "test pipeline1"
                 }
 
             db.hset(STATUS_KEY, url, json.dumps(result))
