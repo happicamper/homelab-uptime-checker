@@ -23,7 +23,7 @@ module "ecs_service" {
 
   desired_count = each.value.desired_count
 
-  ignore_task_definition_changes = false # set to true once everything running smoothly after initialization
+  ignore_task_definition_changes = true
 
   task_exec_iam_role_name = "homelab-uptime-checker-execution-role"
   tasks_iam_role_name     = "homelab-uptime-checker-task-role"

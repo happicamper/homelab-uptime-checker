@@ -1,3 +1,6 @@
+# ============================================================
+# ECR Push role values
+# ============================================================
 github_oidc_roles = {
   "homelab-uptimeChecker-github-ecrPush" = {
     ecr_repo      = ["homelab/uptime-checker"]
@@ -13,6 +16,29 @@ ecr_repositories = {
   uptime-checker = {
     repository_name = "homelab/uptime-checker"
     retention_count = 3
+  }
+}
+
+# ============================================================
+# ECS Deploy role values
+# ============================================================
+github_ecs_deploy_roles = {
+  staging = {
+    name                     = "uptimeChecker-gh-ecsDeploy-staging"
+    cluster_name             = "homelab-uptime-checker"
+    service_names            = ["homelab-uptime-checker-service-staging"]
+    task_definition_families = ["homelab-uptime-checker-service-staging"]
+    oidc_subjects            = ["repo:happicamper@18710305/homelab-uptime-checker@1462611511:environment:staging"]
+    tags                     = { Environment = "staging" }
+  }
+
+  production = {
+    name                     = "uptimeChecker-gh-ecsDeploy-production"
+    cluster_name             = "homelab-uptime-checker"
+    service_names            = ["homelab-uptime-checker-service-prod"]
+    task_definition_families = ["homelab-uptime-checker-service-prod"]
+    oidc_subjects            = ["repo:happicamper@18710305/homelab-uptime-checker@1462611511:environment:production"]
+    tags                     = { Environment = "production" }
   }
 }
 

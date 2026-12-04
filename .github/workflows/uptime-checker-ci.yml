@@ -338,6 +338,9 @@ jobs:
           retention-days: 30
 
   publish-image:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [build-scan-image]
     permissions:
       contents: read
@@ -380,6 +383,113 @@ jobs:
           docker push "$VERSION_URI"
 
           echo "image-uri=$IMAGE_URI" >> $GITHUB_OUTPUT
+
+  deploy-staging:
+    name: Deploy to Staging environment
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    needs: [publish-image]
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-southeast-1
+      ECS_CLUSTER: homelab-uptime-checker
+      ECS_SERVICE: homelab-uptime-checker-service-staging
+      CONTAINER_NAME: homelab-uptime-checker-service-staging
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+      - name: Fetch current task definition
+        shell: bash
+        run: |
+          TASK_DEF_ARN=$(aws ecs describe-services \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --services ${{ env.ECS_SERVICE }} \
+            --query 'services[0].taskDefinition' \
+            --output text)"
+
+          test -n $TASK_DEF_ARN && $TASK_DEF_ARNS != "None"
+          aws ecs describe-task-definition \
+            --task-definition $TASK_DEF_ARN \
+            --query 'taskDefinition' \
+            --output json > task-definition.json
+
+      - name: Render task definition with the new scanned image
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ needs.publish-image.outputs.image-uri }}
+
+      - name: Deploy and wait for service stability (STAGING)
+        uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
+        with:
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ env.ECS_SERVICE }}
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          wait-for-service-stability: true
+  
+  deploy-prod:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [publish-image, deploy-staging]
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      AWS_REGION: ap-southeast-1
+      ECS_CLUSTER: homelab-uptime-checker
+      ECS_SERVICE: homelab-uptime-checker-service-prod
+      CONTAINER_NAME: homelab-uptime-checker-service-prod
+      permissions:
+        contents: read
+        id-token: write
+      steps:
+        - name: Configure AWS Credentials
+          uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+          with:
+            aws-region: ${{ env.AWS_REGION }}
+            role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+
+        - name: Fetch current task definition for production
+          shell: bash
+          run: |
+            TASK_DEF_ARN=$(aws ecs describe-services \
+              --cluster ${{ env.ECS_CLUSTER }} \
+              --services ${{ env.ECS_SERVICE }} \
+              --query 'services[0].taskDefinition' \
+              --output text)"
+
+            test -n $TASK_DEF_ARN && $TASK_DEF_ARNS != "None"
+            aws ecs describe-task-definition \
+              --task-definition $TASK_DEF_ARN \
+              --query 'taskDefinition' \
+              --output json > task-definition.json
+          
+        - name: Render task definition with the new scanned image for production
+          id: render
+          uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+          with:
+            task-definition: task-definition.json
+            container-name: ${{ env.CONTAINER_NAME }}
+            image: ${{ needs.publish-image.outputs.image-uri }}
+
+        - name: Deploy and wait for service stability (PRODUCTION)
+          uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
+          with:
+            cluster: ${{ env.ECS_CLUSTER }}
+            service: ${{ env.ECS_SERVICE }}
+            task-definition: ${{ steps.render.outputs.task-definition }}
+            wait-for-service-stability: true
+
+
 
 
 

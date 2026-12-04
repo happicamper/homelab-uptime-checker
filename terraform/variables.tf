@@ -103,3 +103,19 @@ variable "ecs_services" {
     target_group_key = string
   }))
 }
+
+# ============================================================
+# ECS Deploy Role variables
+# ============================================================
+
+variable "github_ecs_deploy_roles" {
+  description = "ECS Deploy role variables"
+  type = map(object({
+    name                     = string
+    cluster_name             = string
+    service_names            = list(string)
+    task_definition_families = list(string)
+    oidc_subjects            = list(string)
+    tags                     = optional(map(string), {})
+  }))
+}

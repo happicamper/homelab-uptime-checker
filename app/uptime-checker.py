@@ -31,12 +31,14 @@ def check_urls():
                     "state": "up" if response.ok else "down",
                     "code": response.status_code,
                     "latency": latency,
+                    "test": "test pipeline"
                 }
             except requests.RequestException:
                 result = {
                     "state": "down",
                     "code": None,
                     "latency": None,
+                    "test": "test pipeline"
                 }
 
             db.hset(STATUS_KEY, url, json.dumps(result))
