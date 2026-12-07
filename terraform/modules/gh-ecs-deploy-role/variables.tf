@@ -15,7 +15,7 @@ variable "task_definition_families" {
   type = list(string)
 }
 
-variable "task_role_names" {
+variable "task_role_arns" {
   type = list(string)
 }
 

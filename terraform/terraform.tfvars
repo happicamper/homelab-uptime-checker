@@ -29,6 +29,7 @@ github_ecs_deploy_roles = {
     service_names            = ["homelab-uptime-checker-service-staging"]
     task_definition_families = ["homelab-uptime-checker-service-staging"]
     oidc_subjects            = ["repo:happicamper@18710305/homelab-uptime-checker@1462611511:environment:staging"]
+    ecs_service_key          = "staging"
     tags                     = { Environment = "staging" }
   }
 
@@ -38,6 +39,7 @@ github_ecs_deploy_roles = {
     service_names            = ["homelab-uptime-checker-service-prod"]
     task_definition_families = ["homelab-uptime-checker-service-prod"]
     oidc_subjects            = ["repo:happicamper@18710305/homelab-uptime-checker@1462611511:environment:production"]
+    ecs_service_key          = "prod"
     tags                     = { Environment = "production" }
   }
 }

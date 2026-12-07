@@ -116,6 +116,7 @@ variable "github_ecs_deploy_roles" {
     service_names            = list(string)
     task_definition_families = list(string)
     oidc_subjects            = list(string)
+    ecs_service_key          = string
     tags                     = optional(map(string), {})
   }))
 }

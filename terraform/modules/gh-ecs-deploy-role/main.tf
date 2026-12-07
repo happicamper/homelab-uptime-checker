@@ -12,10 +12,6 @@ locals {
     "arn:aws:ecs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:task-definition/${family}:*"
   ]
 
-  task_role_arns = [
-    for role_name in var.task_role_names :
-    "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${role_name}"
-  ]
 }
 
 data "aws_iam_policy_document" "ecs_deploy" {
@@ -31,10 +27,19 @@ data "aws_iam_policy_document" "ecs_deploy" {
   }
 
   statement {
-    sid = "ReadAndRegisterAllowedTaskDefinitions"
+    sid = "ReadTaskDefinitions"
 
     actions = [
       "ecs:DescribeTaskDefinition",
+    ]
+
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "RegisterAllowedTaskDefinitions"
+
+    actions = [
       "ecs:RegisterTaskDefinition",
     ]
 
@@ -44,7 +49,7 @@ data "aws_iam_policy_document" "ecs_deploy" {
   statement {
     sid       = "PassOnlyEcsTaskRoles"
     actions   = ["iam:PassRole"]
-    resources = local.task_role_arns
+    resources = var.task_role_arns
 
     condition {
       test     = "StringEquals"
