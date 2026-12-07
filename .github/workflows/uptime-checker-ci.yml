@@ -415,9 +415,9 @@ jobs:
             --query 'services[0].taskDefinition' \
             --output text)"
 
-          test -n $TASK_DEF_ARN && $TASK_DEF_ARNS != "None"
+          test -n "$TASK_DEF_ARN" && test "$TASK_DEF_ARN" != "None"
           aws ecs describe-task-definition \
-            --task-definition $TASK_DEF_ARN \
+            --task-definition "$TASK_DEF_ARN" \
             --query 'taskDefinition' \
             --output json > task-definition.json
 
@@ -467,7 +467,7 @@ jobs:
             --query 'services[0].taskDefinition' \
             --output text)"
 
-          test -n $TASK_DEF_ARN && $TASK_DEF_ARNS != "None"
+          test -n "$TASK_DEF_ARN" && test "$TASK_DEF_ARN" != "None"
           aws ecs describe-task-definition \
             --task-definition $TASK_DEF_ARN \
             --query 'taskDefinition' \
