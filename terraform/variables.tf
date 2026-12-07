@@ -12,6 +12,21 @@ variable "aws_region" {
   default = "ap-southeast-1"
 }
 
+variable "route53_zone_name" {
+  description = "Existing public Route 53 hosted zone name"
+  type        = string
+}
+
+variable "production_hostname" {
+  description = "Production application hostname"
+  type        = string
+}
+
+variable "staging_hostname" {
+  description = "Staging application hostname"
+  type        = string
+}
+
 variable "common_tags" {
   type    = map(string)
   default = {}

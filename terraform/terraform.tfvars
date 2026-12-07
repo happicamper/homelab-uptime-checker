@@ -1,6 +1,10 @@
 # ============================================================
 # ECR Push role values
 # ============================================================
+route53_zone_name   = "garchives.click"
+production_hostname = "prod.garchives.click"
+staging_hostname    = "staging.garchives.click"
+
 github_oidc_roles = {
   "homelab-uptimeChecker-github-ecrPush" = {
     ecr_repo      = ["homelab/uptime-checker"]
@@ -87,7 +91,14 @@ alb_security_groups = {
         to_port     = 80
         ip_protocol = "tcp"
         cidr_ipv4   = "0.0.0.0/0"
-        description = "Allow HTTP from the Internet"
+        description = "Allow HTTP for HTTPS redirect"
+      }
+      https = {
+        from_port   = 443
+        to_port     = 443
+        ip_protocol = "tcp"
+        cidr_ipv4   = "0.0.0.0/0"
+        description = "Allow HTTPS from the Internet"
       }
       staging = {
         from_port   = 8080
@@ -131,7 +142,11 @@ albs = {
       prod = {
         port     = 80
         protocol = "HTTP"
-        forward  = { target_group_key = "uptime-checker-prod" }
+        redirect = {
+          port        = "443"
+          protocol    = "HTTPS"
+          status_code = "HTTP_301"
+        }
       }
       staging = {
         port     = 8080

@@ -18,3 +18,16 @@ output "private_subnets" {
     for key, vpc in module.vpc : key => vpc.private_subnets
   }
 }
+
+output "application_urls" {
+  description = "HTTPS URLs for the uptime checker environments"
+  value = {
+    production = "https://${var.production_hostname}"
+    staging    = "https://${var.staging_hostname}"
+  }
+}
+
+output "public_hosted_zone_name_servers" {
+  description = "Delegate these nameservers at the domain registrar"
+  value       = aws_route53_zone.public.name_servers
+}
