@@ -409,7 +409,7 @@ jobs:
       - name: Fetch current task definition
         shell: bash
         run: |
-          TASK_DEF_ARN=$(aws ecs describe-services \
+          TASK_DEF_ARN="$(aws ecs describe-services \
             --cluster ${{ env.ECS_CLUSTER }} \
             --services ${{ env.ECS_SERVICE }} \
             --query 'services[0].taskDefinition' \
@@ -461,7 +461,7 @@ jobs:
       - name: Fetch current task definition for production
         shell: bash
         run: |
-          TASK_DEF_ARN=$(aws ecs describe-services \
+          TASK_DEF_ARN="$(aws ecs describe-services \
             --cluster ${{ env.ECS_CLUSTER }} \
             --services ${{ env.ECS_SERVICE }} \
             --query 'services[0].taskDefinition' \
