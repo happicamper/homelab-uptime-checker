@@ -31,14 +31,12 @@ def check_urls():
                     "state": "up" if response.ok else "down",
                     "code": response.status_code,
                     "latency": latency,
-                    "test": "test pipeline"
                 }
             except requests.RequestException:
                 result = {
                     "state": "down",
                     "code": None,
                     "latency": None,
-                    "test": "test pipeline2"
                 }
 
             db.hset(STATUS_KEY, url, json.dumps(result))
@@ -75,6 +73,7 @@ def home_page():
     return jsonify({
         "message": "Welcome",
         "valid urls": "/healthz and /status",
+        "version": "1.0.0"
         }), 200
 
 if __name__ == '__main__':
