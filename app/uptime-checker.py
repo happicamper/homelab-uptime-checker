@@ -6,6 +6,10 @@ import requests
 from flask import Flask, jsonify, request
 import os
 
+APP_VERSION = os.getenv("APP_VERSION", "dev")
+APP_ENV = os.getenv("APP_ENV", "local").strip().lower()
+ENV_LABEL = "prod" if APP_ENV == "production" else APP_ENV
+
 REDIS_HOST=os.environ["REDIS_HOST"]
 REDIS_PORT=int(os.environ["REDIS_PORT"])
 HOST_IP=os.environ["HOST_IP"]
@@ -73,8 +77,9 @@ def home_page():
     return jsonify({
         "message": "Welcome",
         "valid urls": "/healthz and /status",
-        "version": "1.0.0"
-        }), 200
+        "version": APP_VERSION,
+        "environment": ENV_LABEL
+    }), 200
 
 if __name__ == '__main__':
     worker = threading.Thread(target=check_urls, daemon=True)
