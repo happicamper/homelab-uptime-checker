@@ -1,3 +1,5 @@
+# Uptime checker microservice using Flask and Redis
+
 import json
 import threading
 import time
@@ -85,4 +87,4 @@ if __name__ == '__main__':
     worker = threading.Thread(target=check_urls, daemon=True)
     worker.start()
 
-    app.run(host=HOST_IP, port=HOST_PORT)
+    app.run(host=HOST_IP, port=HOST_PORT) 
