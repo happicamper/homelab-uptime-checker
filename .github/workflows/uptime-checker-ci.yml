@@ -442,7 +442,7 @@ jobs:
           service: ${{ env.ECS_SERVICE }}
           task-definition: ${{ steps.render.outputs.task-definition }}
           wait-for-service-stability: true
-          
+
   dast-staging:
     name: DAST scan on Staging Environment
     needs: [deploy-staging]
@@ -459,9 +459,9 @@ jobs:
             exit 1
           fi
 
-          case "$TARGET_URL" in
+          case "${{ vars.APP_URL }}" in
             https://*) ;;
-            *) echo "STAGING_APP_URL must use HTTPS." >&2; exit 1 ;;
+            *) echo "APP_URL must use HTTPS." >&2; exit 1 ;;
           esac
 
           curl --fail --silent --show-error \
